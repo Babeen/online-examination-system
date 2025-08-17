@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Debug Tool</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #3b82f6;
+            background: #f8fafc;
+        }
+        .result {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .success { border-left-color: #10b981; }
+        .error { border-left-color: #ef4444; }
+        .warning { border-left-color: #f59e0b; }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #2563eb; }
+        input {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Authentication Debug Tool</h1>
+        <p>This tool will help diagnose authentication token issues in your application.</p>
+        
+        <div class="section">
+            <h3>1. Check localStorage Token</h3>
+            <button onclick="checkLocalStorage()">Check localStorage</button>
+            <div id="localStorage-result"></div>
+        </div>
+
+        <div class="section">
+            <h3>2. Check sessionStorage Token</h3>
+            <button onclick="checkSessionStorage()">Check sessionStorage</button>
+            <div id="sessionStorage-result"></div>
+        </div>
+
+        <div class="section">
+            <h3>3. Test API Call with Token</h3>
+            <input type="text" id="api-url" placeholder="Enter API URL (e.g., http://localhost:5000/api/exams)" style="width: 300px;">
+            <button onclick="testApiCall()">Test API Call</button>
+            <div id="api-result"></div>
+        </div>
+
+        <div class="section">
+            <h3>4. Manual Token Test</h3>
+            <input type="text" id="manual-token" placeholder="Enter token manually" style="width: 400px;">
+            <button onclick="testManualToken()">Test Manual Token</button>
+            <div id="manual-result"></div>
+        </div>
+
+        <div class="section">
+            <h3>5. Network Request Headers</h3>
+            <button onclick="showRequestHeaders()">Show Current Headers</button>
+            <div id="headers-result"></div>
+        </div>
+
+        <div class="section">
+            <h3>6. Clear All Auth Data</h3>
+            <button onclick="clearAuthData()" style="background: #ef4444;">Clear All Auth Data</button>
+            <div id="clear-result"></div>
+        </div>
+    </div>
+
+    <script>
+        // Helper function to create result display
+        function displayResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : type === 'warning' ? 'warning' : '';
+            element.innerHTML = `<div class="result section ${className}">${message}</div>`;
+        }
+
+        // Check localStorage for tokens
+        function checkLocalStorage() {
+            try {
+                const keys = Object.keys(localStorage);
+                let result = 'localStorage Contents:\n\n';
+                
+                if (keys.length === 0) {
+                    result += '❌ No data in localStorage\n';
+                } else {
+                    keys.forEach(key => {
+                        const value = localStorage.getItem(key);
+                        if (key.toLowerCase().includes('token') || key.toLowerCase().includes('auth') || key.toLowerCase().includes('user')) {
+                            result += `🔑 ${key}: ${value}\n`;
+                        } else {
+                            result += `📄 ${key}: ${value.length > 50 ? value.substring(0, 50) + '...' : value}\n`;
+                        }
+                    });
+                }
+
+                // Specifically check for common token keys
+                const commonTokenKeys = ['token', 'authToken', 'auth_token', 'jwt', 'access_token', 'user', 'userToken'];
+                result += '\n🔍 Checking common token keys:\n';
+                
+                commonTokenKeys.forEach(key => {
+                    const value = localStorage.getItem(key);
+                    result += `${key}: ${value ? '✅ Found' : '❌ Not found'}\n`;
+                });
+
+                displayResult('localStorage-result', result, keys.length > 0 ? 'success' : 'warning');
+            } catch (error) {
+                displayResult('localStorage-result', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Check sessionStorage for tokens
+        function checkSessionStorage() {
+            try {
+                const keys = Object.keys(sessionStorage);
+                let result = 'sessionStorage Contents:\n\n';
+                
+                if (keys.length === 0) {
+                    result += '❌ No data in sessionStorage\n';
+                } else {
+                    keys.forEach(key => {
+                        const value = sessionStorage.getItem(key);
+                        if (key.toLowerCase().includes('token') || key.toLowerCase().includes('auth') || key.toLowerCase().includes('user')) {
+                            result += `🔑 ${key}: ${value}\n`;
+                        } else {
+                            result += `📄 ${key}: ${value.length > 50 ? value.substring(0, 50) + '...' : value}\n`;
+                        }
+                    });
+                }
+
+                displayResult('sessionStorage-result', result, keys.length > 0 ? 'success' : 'warning');
+            } catch (error) {
+                displayResult('sessionStorage-result', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Test API call with current token
+        async function testApiCall() {
+            const url = document.getElementById('api-url').value || 'http://localhost:5000/api/exams';
+            
+            try {
+                // Get token from various sources
+                const token = localStorage.getItem('token') || 
+                             localStorage.getItem('authToken') || 
+                             localStorage.getItem('auth_token') ||
+                             sessionStorage.getItem('token') ||
+                             sessionStorage.getItem('authToken');
+
+                let result = `🌐 Testing API call to: ${url}\n\n`;
+                result += `🔑 Token found: ${token ? '✅ Yes' : '❌ No'}\n`;
+                
+                if (token) {
+                    result += `📝 Token preview: ${token.substring(0, 20)}...\n\n`;
+                }
+
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
+                result += `📡 Request headers:\n${JSON.stringify(headers, null, 2)}\n\n`;
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: headers
+                });
+
+                result += `📊 Response status: ${response.status} ${response.statusText}\n`;
+                result += `🔍 Response headers:\n`;
+                
+                for (let [key, value] of response.headers.entries()) {
+                    result += `  ${key}: ${value}\n`;
+                }
+
+                const responseText = await response.text();
+                result += `\n📄 Response body:\n${responseText}`;
+
+                displayResult('api-result', result, response.ok ? 'success' : 'error');
+
+            } catch (error) {
+                displayResult('api-result', `❌ Network Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Test manual token
+        async function testManualToken() {
+            const token = document.getElementById('manual-token').value;
+            const url = document.getElementById('api-url').value || 'http://localhost:5000/api/exams';
+
+            if (!token) {
+                displayResult('manual-result', '❌ Please enter a token to test', 'error');
+                return;
+            }
+
+            try {
+                let result = `🧪 Testing manual token\n\n`;
+                result += `🔑 Token: ${token.substring(0, 20)}...\n`;
+                result += `🌐 URL: ${url}\n\n`;
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                result += `📊 Response status: ${response.status} ${response.statusText}\n`;
+                const responseText = await response.text();
+                result += `📄 Response:\n${responseText}`;
+
+                displayResult('manual-result', result, response.ok ? 'success' : 'error');
+
+            } catch (error) {
+                displayResult('manual-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Show request headers that would be sent
+        function showRequestHeaders() {
+            const token = localStorage.getItem('token') || 
+                         localStorage.getItem('authToken') || 
+                         localStorage.getItem('auth_token') ||
+                         sessionStorage.getItem('token') ||
+                         sessionStorage.getItem('authToken');
+
+            let result = `📡 Current request headers:\n\n`;
+            
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            result += JSON.stringify(headers, null, 2);
+            result += `\n\n🔍 Analysis:\n`;
+            result += `- Content-Type: ${headers['Content-Type'] ? '✅' : '❌'}\n`;
+            result += `- Authorization header: ${headers['Authorization'] ? '✅' : '❌'}\n`;
+            result += `- Token present: ${token ? '✅' : '❌'}\n`;
+
+            if (token) {
+                result += `- Token format: ${token.startsWith('eyJ') ? '✅ JWT format' : '❓ Custom format'}\n`;
+                result += `- Token length: ${token.length} characters\n`;
+            }
+
+            displayResult('headers-result', result, token ? 'success' : 'warning');
+        }
+
+        // Clear all authentication data
+        function clearAuthData() {
+            try {
+                const before = Object.keys(localStorage).length + Object.keys(sessionStorage).length;
+                
+                // Clear localStorage
+                localStorage.clear();
+                
+                // Clear sessionStorage
+                sessionStorage.clear();
+                
+                // Clear cookies (if any)
+                document.cookie.split(";").forEach(cookie => {
+                    const eqPos = cookie.indexOf("=");
+                    const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
+                    document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+                });
+
+                const after = Object.keys(localStorage).length + Object.keys(sessionStorage).length;
+                
+                let result = `🧹 Clearing all authentication data...\n\n`;
+                result += `📊 Items before: ${before}\n`;
+                result += `📊 Items after: ${after}\n`;
+                result += `✅ All data cleared!\n\n`;
+                result += `🔄 Refresh the page to see the effect.`;
+
+                displayResult('clear-result', result, 'success');
+
+            } catch (error) {
+                displayResult('clear-result', `❌ Error clearing data: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run basic checks on page load
+        window.onload = function() {
+            checkLocalStorage();
+            checkSessionStorage();
+        };
+    </script>
+</body>
+</html>

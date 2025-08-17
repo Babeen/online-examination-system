@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Submission Test</title>
+</head>
+<body>
+    <h1>Exam Submission Debug Test</h1>
+    <button onclick="testSubmission()">Test Exam Submission</button>
+    <div id="results"></div>
+
+    <script>
+        async function testSubmission() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h3>Testing submission...</h3>';
+            
+            try {
+                // Mock data - you'll need to replace this with real data
+                const mockSubmission = {
+                    examId: '507f1f77bcf86cd799439011', // Replace with real exam ID
+                    answers: {
+                        'question1_id': 0, // Mock answer
+                        'question2_id': 1
+                    },
+                    startTime: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+                    endTime: new Date().toISOString()
+                };
+
+                console.log('🔄 Attempting submission with data:', mockSubmission);
+                
+                const response = await fetch('http://localhost:5000/api/results', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer YOUR_TOKEN_HERE' // Replace with real token
+                    },
+                    body: JSON.stringify(mockSubmission)
+                });
+
+                console.log('📊 Response status:', response.status);
+                console.log('📊 Response headers:', response.headers);
+
+                const result = await response.json();
+                console.log('📊 Response data:', result);
+
+                if (response.ok) {
+                    resultsDiv.innerHTML = `
+                        <h3>✅ Success!</h3>
+                        <p>Score: ${result.data?.result?.score}%</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = `
+                        <h3>❌ Error!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Message:</strong> ${result.message}</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('❌ Network error:', error);
+                resultsDiv.innerHTML = `
+                    <h3>❌ Network Error!</h3>
+                    <p>${error.message}</p>
+                    <p>Check console for details</p>
+                `;
+            }
+        }
+
+        // Test connection first
+        async function testConnection() {
+            try {
+                const response = await fetch('http://localhost:5000/api/health');
+                const data = await response.json();
+                console.log('✅ Backend connection test:', data);
+            } catch (error) {
+                console.error('❌ Backend connection failed:', error);
+            }
+        }
+
+        // Run connection test on load
+        window.onload = testConnection;
+    </script>
+
+    <h2>Debug Steps:</h2>
+    <ol>
+        <li><strong>Check Browser Console</strong> (F12 → Console) for detailed logs</li>
+        <li><strong>Replace Mock Data:</strong> Update examId and token in the script</li>
+        <li><strong>Check Network Tab:</strong> See the actual request/response</li>
+        <li><strong>Backend Logs:</strong> Check your backend terminal for error messages</li>
+    </ol>
+
+    <h2>Common Issues & Solutions:</h2>
+    <ul>
+        <li><strong>401 Unauthorized:</strong> Invalid or missing authentication token</li>
+        <li><strong>404 Not Found:</strong> Invalid exam ID</li>
+        <li><strong>403 Forbidden:</strong> Already submitted exam OR no access</li>
+        <li><strong>400 Bad Request:</strong> Invalid data format</li>
+        <li><strong>500 Server Error:</strong> Backend validation error</li>
+    </ul>
+</body>
+</html>

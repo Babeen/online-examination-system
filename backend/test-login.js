@@ -36,10 +36,10 @@ const createTestUsers = async () => {
       name: 'Test User',
       role: 'student',
       profile: {
-        course: 'Computer Science',
+        department: 'Computer Science',
         year: 2,
         studentId: 'STU001',
-        department: 'Engineering'
+        course: 'Engineering'
       }
     });
 

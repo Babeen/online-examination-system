@@ -51,9 +51,9 @@ const seedDatabase = async () => {
         role: 'student',
         profile: {
           studentId: 'STU001',
-          course: 'Computer Science',
+          department: 'Computer Science',
           year: 3,
-          department: 'Engineering'
+          course: 'Engineering'
         }
       },
       {
@@ -64,9 +64,9 @@ const seedDatabase = async () => {
         role: 'student',
         profile: {
           studentId: 'STU002',
-          course: 'Information Technology',
+          department: 'Information Technology',
           year: 2,
-          department: 'Engineering'
+          course: 'Engineering'
         }
       },
       {
@@ -77,9 +77,9 @@ const seedDatabase = async () => {
         role: 'student',
         profile: {
           studentId: 'STU003',
-          course: 'Software Engineering',
+          department: 'Software Engineering',
           year: 4,
-          department: 'Engineering'
+          course: 'Engineering'
         }
       }
     ]);
@@ -99,7 +99,7 @@ const seedDatabase = async () => {
         points: 5,
         difficulty: 'medium',
         subject: 'Frontend Development',
-        course: 'React',
+        department: 'React',
         topic: 'Hooks',
         explanation: 'React Hooks allow functional components to have state and lifecycle methods, previously only available in class components.',
         createdBy: adminUser._id,
@@ -117,7 +117,7 @@ const seedDatabase = async () => {
         points: 5,
         difficulty: 'easy',
         subject: 'Frontend Development',
-        course: 'React',
+        department: 'React',
         topic: 'State Management',
         explanation: 'useState is the Hook used for managing state in functional components.',
         createdBy: adminUser._id,
@@ -135,7 +135,7 @@ const seedDatabase = async () => {
         points: 5,
         difficulty: 'medium',
         subject: 'Frontend Development',
-        course: 'React',
+        department: 'React',
         topic: 'Side Effects',
         explanation: 'useEffect replaces lifecycle methods like componentDidMount and componentDidUpdate.',
         createdBy: adminUser._id,
@@ -156,7 +156,7 @@ const seedDatabase = async () => {
         points: 4,
         difficulty: 'easy',
         subject: 'Programming',
-        course: 'JavaScript',
+        department: 'JavaScript',
         topic: 'Data Types',
         explanation: 'Array is not a primitive data type in JavaScript. It is an object.',
         createdBy: adminUser._id,
@@ -174,7 +174,7 @@ const seedDatabase = async () => {
         points: 6,
         difficulty: 'medium',
         subject: 'Programming',
-        course: 'JavaScript',
+        department: 'JavaScript',
         topic: 'Variables',
         explanation: 'let has block scope while var has function scope.',
         createdBy: adminUser._id,
@@ -188,7 +188,7 @@ const seedDatabase = async () => {
       title: 'React Components & Hooks',
       description: 'Understanding React components, state management, and hooks.',
       subject: 'Frontend Development',
-      course: 'React',
+      department: 'React',
       duration: 90,
       totalMarks: 15,
       passingMarks: 9,
@@ -217,7 +217,7 @@ const seedDatabase = async () => {
       title: 'JavaScript Fundamentals',
       description: 'Basic JavaScript concepts including variables, functions, and control structures.',
       subject: 'Programming',
-      course: 'JavaScript',
+      department: 'JavaScript',
       duration: 60,
       totalMarks: 10,
       passingMarks: 6,

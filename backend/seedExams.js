@@ -24,7 +24,7 @@ const sampleExams = [
     title: 'Database Management Systems',
     description: 'Comprehensive exam covering SQL, NoSQL, and database design principles including normalization, indexing, and query optimization.',
     subject: 'Computer Science',
-    course: 'BCA (Bachelor of Computer Applications)',
+    department: 'BCA (Bachelor of Computer Applications)',
     duration: 120,
     totalMarks: 100,
     passingMarks: 40,
@@ -49,7 +49,7 @@ const sampleExams = [
     title: 'Web Development Fundamentals',
     description: 'HTML5, CSS3, JavaScript ES6+, responsive web design, and modern web development practices.',
     subject: 'Web Development',
-    course: 'BIT (Bachelor of Information Technology)',
+    department: 'BIT (Bachelor of Information Technology)',
     duration: 90,
     totalMarks: 80,
     passingMarks: 32,
@@ -73,7 +73,7 @@ const sampleExams = [
     title: 'Data Structures and Algorithms',
     description: 'Arrays, linked lists, trees, graphs, sorting algorithms, and time complexity analysis.',
     subject: 'Computer Science',
-    course: 'CSIT (Computer Science and Information Technology)',
+    department: 'CSIT (Computer Science and Information Technology)',
     duration: 150,
     totalMarks: 120,
     passingMarks: 48,
@@ -97,7 +97,7 @@ const sampleExams = [
     title: 'Object Oriented Programming',
     description: 'Classes, objects, inheritance, polymorphism, encapsulation, and design patterns in Java.',
     subject: 'Programming',
-    course: 'BCA (Bachelor of Computer Applications)',
+    department: 'BCA (Bachelor of Computer Applications)',
     duration: 100,
     totalMarks: 75,
     passingMarks: 30,
@@ -121,7 +121,7 @@ const sampleExams = [
     title: 'Network Security Fundamentals',
     description: 'Cryptography, network protocols, security threats, firewalls, and security best practices.',
     subject: 'Cybersecurity',
-    course: 'BIT (Bachelor of Information Technology)',
+    department: 'BIT (Bachelor of Information Technology)',
     duration: 80,
     totalMarks: 60,
     passingMarks: 24,
@@ -145,7 +145,7 @@ const sampleExams = [
     title: 'Mobile Application Development',
     description: 'Android development using Java/Kotlin, UI/UX design, and mobile app lifecycle.',
     subject: 'Mobile Development',
-    course: 'CSIT (Computer Science and Information Technology)',
+    department: 'CSIT (Computer Science and Information Technology)',
     duration: 110,
     totalMarks: 90,
     passingMarks: 36,
@@ -181,7 +181,7 @@ const sampleQuestions = [
     points: 5,
     difficulty: 'medium',
     subject: 'Computer Science',
-    course: 'BCA (Bachelor of Computer Applications)',
+    department: 'BCA (Bachelor of Computer Applications)',
     topic: 'Database Design',
     explanation: 'Normalization is the process of organizing data in a database to reduce redundancy and improve data integrity.',
     tags: ['database', 'normalization', 'design']
@@ -193,7 +193,7 @@ const sampleQuestions = [
     points: 8,
     difficulty: 'easy',
     subject: 'Web Development',
-    course: 'BIT (Bachelor of Information Technology)',
+    department: 'BIT (Bachelor of Information Technology)',
     topic: 'CSS Fundamentals',
     explanation: 'The box model is fundamental to CSS layout and includes content, padding, border, and margin.',
     tags: ['css', 'box-model', 'layout']
@@ -210,7 +210,7 @@ const sampleQuestions = [
     points: 6,
     difficulty: 'medium',
     subject: 'Computer Science',
-    course: 'CSIT (Computer Science and Information Technology)',
+    department: 'CSIT (Computer Science and Information Technology)',
     topic: 'Algorithm Analysis',
     explanation: 'Binary search has O(log n) time complexity because it eliminates half the search space in each iteration.',
     tags: ['algorithms', 'complexity', 'search']
@@ -222,7 +222,7 @@ const sampleQuestions = [
     points: 10,
     difficulty: 'hard',
     subject: 'Programming',
-    course: 'BCA (Bachelor of Computer Applications)',
+    department: 'BCA (Bachelor of Computer Applications)',
     topic: 'OOP Concepts',
     explanation: 'Polymorphism enables a single interface to represent different underlying forms (data types).',
     tags: ['oop', 'polymorphism', 'java']
@@ -234,7 +234,7 @@ const sampleQuestions = [
     points: 4,
     difficulty: 'easy',
     subject: 'Cybersecurity',
-    course: 'BIT (Bachelor of Information Technology)',
+    department: 'BIT (Bachelor of Information Technology)',
     topic: 'Cryptography',
     explanation: 'Encryption is the process of converting information into a code to prevent unauthorized access.',
     tags: ['security', 'encryption', 'cryptography']
@@ -323,7 +323,7 @@ const seedDatabase = async () => {
     
     createdExams.forEach((exam, index) => {
       console.log(`${index + 1}. ${exam.title}`);
-      console.log(`   - Course: ${exam.course}`);
+      console.log(`   - Course: ${exam.department}`);
       console.log(`   - Status: ${exam.status}`);
       console.log(`   - Questions: ${exam.questions.length}`);
       console.log(`   - Duration: ${exam.duration} minutes`);
